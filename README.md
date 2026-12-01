@@ -105,8 +105,43 @@
 
 ![Выполнение task3.yml и проверка motd](img/task3-play.png)
 
+## Задание 2 — приветствие с IP и hostname управляемого хоста
+
+Нужно доработать плейбук из пункта 3 задания 1: в приветствии вывести IP-адрес и
+hostname управляемого хоста и пожелание хорошего дня системному администратору.
+
+Файл `task2-motd.yml`. От плейбука `task3.yml` он отличается только переменной
+`greeting`: вместо постоянного текста она собирается из фактов, которые Ansible
+собирает в начале запуска (задача `Gathering Facts`).
+
+```yaml
+---
+- name: Задание 2 — приветствие с IP и hostname управляемого хоста
+  hosts: localhost
+  become: true
+
+  vars:
+    greeting: "Доброго дня, системный администратор! Хост: {{ ansible_facts.hostname }}, IP-адрес: {{ ansible_facts.default_ipv4.address }}"
+
+  tasks:
+    - name: Записать приветствие в /etc/motd
+      copy:
+        dest: /etc/motd
+        content: "{{ greeting }}\n"
+        mode: "0644"
+```
+
+- `ansible_facts.hostname` — имя машины (`osnova`);
+- `ansible_facts.default_ipv4.address` — IP-адрес основного сетевого интерфейса (`10.0.2.15`).
+
+Результат: `/etc/motd` перезаписан, при входе выводится:
+`Доброго дня, системный администратор! Хост: osnova, IP-адрес: 10.0.2.15`
+
+![Выполнение task2-motd.yml и содержимое /etc/motd](img/task2-motd--play.png)
+
 ## Файлы плейбуков
 
 - [task1.yml](task1.yml)
 - [task2.yml](task2.yml)
 - [task3.yml](task3.yml)
+- [task2-motd.yml](task2-motd.yml)

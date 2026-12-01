@@ -1,0 +1,14 @@
+---
+- name: Задание 2 — приветствие с IP и hostname управляемого хоста
+  hosts: localhost
+  become: true
+
+  vars:
+    greeting: "Доброго дня, системный администратор! Хост: {{ ansible_facts.hostname }}, IP-адрес: {{ ansible_facts.default_ipv4.address }}"
+
+  tasks:
+    - name: Записать приветствие в /etc/motd
+      copy:
+        dest: /etc/motd
+        content: "{{ greeting }}\n"
+        mode: "0644"
