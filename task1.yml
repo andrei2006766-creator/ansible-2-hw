@@ -1,0 +1,28 @@
+---
+- name: Задание 1 — скачать и распаковать архив
+  hosts: localhost
+  become: true
+
+  vars:
+    archive_url: https://dlcdn.apache.org/commons/text/binaries/commons-text-1.15.0-bin.tar.gz
+    archive_path: /tmp/commons-text-1.15.0-bin.tar.gz
+    unpack_dir: /opt/commons-text
+
+  tasks:
+    - name: Скачать архив
+      get_url:
+        url: "{{ archive_url }}"
+        dest: "{{ archive_path }}"
+        mode: "0644"
+
+    - name: Создать папку для распаковки
+      file:
+        path: "{{ unpack_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Распаковать архив
+      unarchive:
+        src: "{{ archive_path }}"
+        dest: "{{ unpack_dir }}"
+        remote_src: true

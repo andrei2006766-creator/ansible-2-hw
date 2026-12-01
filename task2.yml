@@ -1,0 +1,17 @@
+---
+- name: Задание 2 — установить и запустить tuned
+  hosts: localhost
+  become: true
+
+  tasks:
+    - name: Установить пакет tuned
+      apt:
+        name: tuned
+        state: present
+        update_cache: true
+
+    - name: Запустить tuned и включить автозапуск
+      service:
+        name: tuned
+        state: started
+        enabled: true

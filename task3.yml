@@ -1,0 +1,14 @@
+---
+- name: Задание 3 — изменить приветствие при входе
+  hosts: localhost
+  become: true
+
+  vars:
+    greeting: "Добро пожаловать на сервер {{ inventory_hostname }}!"
+
+  tasks:
+    - name: Записать приветствие в /etc/motd
+      copy:
+        dest: /etc/motd
+        content: "{{ greeting }}\n"
+        mode: "0644"
