@@ -1,0 +1,7 @@
+---
+- name: Веб-сервер Apache с ролью
+  hosts: localhost
+  become: true
+
+  roles:
+    - apache

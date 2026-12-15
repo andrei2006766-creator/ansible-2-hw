@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>{{ ansible_facts.hostname }}</title>
+</head>
+<body>
+  <h1>Характеристики компьютера {{ ansible_facts.hostname }}</h1>
+  <ul>
+    <li><b>Hostname:</b> {{ ansible_facts.hostname }}</li>
+    <li><b>IP-адрес:</b> {{ ansible_facts.default_ipv4.address }}</li>
+    <li><b>CPU:</b> {{ ansible_facts.processor | select('search', 'CPU') | first | default(ansible_facts.processor[2], true) }}
+        ({{ ansible_facts.processor_vcpus }} логических ядер)</li>
+    <li><b>RAM:</b> {{ (ansible_facts.memtotal_mb / 1024) | round(1) }} ГБ</li>
+{% set disks = ansible_facts.devices | dict2items | selectattr('key', 'match', '^(sd|vd|hd|nvme)') | list %}
+{% set disk = disks | first %}
+    <li><b>Первый HDD:</b> {{ disk.key }} — {{ disk.value.size }}</li>
+  </ul>
+  <p>Страница сгенерирована Ansible из фактов системы.</p>
+</body>
+</html>

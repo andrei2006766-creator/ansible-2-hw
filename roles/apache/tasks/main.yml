@@ -1,0 +1,37 @@
+---
+- name: Установить Apache
+  apt:
+    name: apache2
+    state: present
+    update_cache: true
+
+- name: Открыть порт 80 для веб-сервера
+  community.general.ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+
+- name: Сгенерировать index.html из шаблона
+  template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+  notify: Перезапустить Apache
+
+- name: Запустить Apache и добавить в автозагрузку
+  service:
+    name: apache2
+    state: started
+    enabled: true
+
+- name: Проверить доступность сайта
+  uri:
+    url: "http://127.0.0.1/"
+    return_content: true
+  register: web
+
+- name: Убедиться, что сервер отвечает кодом 200
+  assert:
+    that:
+      - web.status == 200
+    fail_msg: "Сайт вернул код {{ web.status }}"
